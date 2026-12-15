@@ -9,8 +9,8 @@ public class Main {
 		
 		int N = Integer.parseInt(st.nextToken());
 		
-		int[] dist = new int[N-1];
-		int[] city = new int[N];
+		long[] dist = new long[N-1];
+		long[] city = new long[N];
 		
 		st = new StringTokenizer(br.readLine());
 		for (int i=0; i<N-1; i++) {
@@ -22,7 +22,7 @@ public class Main {
 			city[i] = Integer.parseInt(st.nextToken());
 		}
 		
-		int start = city[0];
+		long start = city[0];
 		long totalDist = 0;
 		long totalCost = 0;
 
