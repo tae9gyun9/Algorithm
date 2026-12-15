@@ -45,7 +45,7 @@ public class Main {
 		}
 		
 		if (totalDist > 0) {
-			totalCost += totalDist;
+			totalCost += totalDist * start;
 		}
 		
 		System.out.println(totalCost);
