@@ -23,8 +23,8 @@ public class Main {
 		}
 		
 		int start = city[0];
-		int totalDist = 0;
-		int totalCost = 0;
+		long totalDist = 0;
+		long totalCost = 0;
 
 		for (int i=0; i<N-1; i++) { // 0 1
 			// city[i]가 다음 city보다 크거나 같다면 갱신 큰 city부터 다시 시작
@@ -42,6 +42,10 @@ public class Main {
 			else {  // 
 				totalDist += dist[i];
 			}
+		}
+		
+		if (totalDist > 0) {
+			totalCost += totalDist;
 		}
 		
 		System.out.println(totalCost);
