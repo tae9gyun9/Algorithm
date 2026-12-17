@@ -2,99 +2,90 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-	
-	static int N;
-	static List<ArrayList<Pos>> tree;
 
 	public static void main(String[] args) throws IOException {
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-		
 		StringTokenizer st = new StringTokenizer(br.readLine());
-		N = Integer.parseInt(st.nextToken());  // 학생 수
-		int M = Integer.parseInt(st.nextToken());  // 단방향 도로 수
-		int X = Integer.parseInt(st.nextToken());  // 파티 장소
+	
+		int N = Integer.parseInt(st.nextToken());  // 마을
+		int M = Integer.parseInt(st.nextToken());  // 단방향 도로들
+		int X = Integer.parseInt(st.nextToken());  // 파티를 벌이는 장소
 		
-
-		tree = new ArrayList<>();
+		ArrayList<ArrayList<Pos>> homeToParty = new ArrayList<>();
+		ArrayList<ArrayList<Pos>> partyToHome = new ArrayList<>();
 		
 		for (int i=0; i<=N; i++) {
-			tree.add(new ArrayList<>());
+			homeToParty.add(new ArrayList<>());
+			partyToHome.add(new ArrayList<>());
 		}
 		
 		for (int i=0; i<M; i++) {
 			st = new StringTokenizer(br.readLine());
 			int start = Integer.parseInt(st.nextToken());
 			int end = Integer.parseInt(st.nextToken());
-			int cost = Integer.parseInt(st.nextToken());
+			int dist = Integer.parseInt(st.nextToken());
 			
-			tree.get(start).add(new Pos(end, cost));
+			homeToParty.get(start).add(new Pos(end, dist));
+			partyToHome.get(end).add(new Pos(start, dist));
 		}
 		
-		int answer = 0;
+		int[] homeToPartyMaxDist = dijkstra(N, X, homeToParty);
+		int[] partyToHomeMaxDist = dijkstra(N, X, partyToHome);
+		
+		int maxDist = 0;
 		for (int i=1; i<=N; i++) {
-			int[] homeToParty = Dijkstra(i);  // 집에서 파티로 출발
-			int[] partyToHome = Dijkstra(X);  // 파티에서 집으로 출발
-			
-			answer = Math.max(answer, homeToParty[X] + partyToHome[i]);
-		}
-
-		System.out.println(answer);
-	}
-	
-	static class Pos implements Comparable<Pos>{
-		int end;
-		int cost;
-		
-		public Pos(int end, int cost) {
-			this.end = end;
-			this.cost = cost;
-		}
-		
-		@Override
-		public int compareTo(Pos o) {
-			return Integer.compare(this.cost, o.cost);
-		}
-		
-		@Override
-		public String toString() {
-			return end + " " + cost;
-		}
-	}
-	
-	// 다익스트라
-	static int[] Dijkstra(int startNode) {
-		
-		PriorityQueue<Pos> q = new PriorityQueue<>();
-		
-		int costs[] = new int[N+1];
-		for (int i=1; i<N+1; i++) {
-			costs[i] = Integer.MAX_VALUE;
-		}
-		
-		q.offer(new Pos(startNode, 0));
-		costs[startNode] = 0;
-		
-		while (!q.isEmpty()) {
-			Pos pos = q.poll();
-			int node = pos.end;
-			int cost = pos.cost;
-			
-			if (cost > costs[node]) {
+			if (i == X) {
 				continue;
 			}
 			
-			for (Pos nextPos : tree.get(node)) {
-				int nextNode = nextPos.end;
-				int nextCost = nextPos.cost + cost;
-				
-				if (costs[nextNode] > nextCost) {
-					costs[nextNode] = nextCost;
-					q.offer(new Pos(nextNode, nextCost));
-				}
-					
-			}	
+			if (homeToPartyMaxDist[i] + partyToHomeMaxDist[i] > maxDist) {
+				maxDist = homeToPartyMaxDist[i] + partyToHomeMaxDist[i];
+			}
 		}
 		
-		return costs;
+		System.out.println(maxDist);
+	}
+	
+	static class Pos {
+		int node;
+		int dist;
+		
+		public Pos (int node, int dist) {
+			this.node = node;
+			this.dist = dist;
+		}
+	}
+	
+	static int[] dijkstra(int N, int startNode, ArrayList<ArrayList<Pos>> graph) {
+		
+		PriorityQueue<Pos> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.dist, b.dist));
+		pq.offer(new Pos(startNode, 0));
+		
+		int[] dists = new int[N+1];
+		for (int i=0; i<=N; i++) {
+			dists[i] = Integer.MAX_VALUE;
+		}
+		
+		while (!pq.isEmpty()) {
+			Pos cPos = pq.poll();
+			int curNode = cPos.node;
+			int curDist = cPos.dist;
+			
+			if (curDist > dists[curNode]) {
+				continue;
+			}
+			
+			for (Pos nPos : graph.get(curNode)) {
+				int nextNode = nPos.node;
+				int nextDist = curDist + nPos.dist;
+				
+				if (dists[nextNode] > nextDist) {
+					dists[nextNode] = nextDist;
+					pq.offer(new Pos(nextNode, nextDist));
+				}
+			}
+		}
+		
+		return dists;
 	}
 }
